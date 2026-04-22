@@ -1,0 +1,45 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model Email {
+  id             String   @id @default(auto()) @map("_id") @db.ObjectId
+  from           String
+  to             String
+  subject        String
+  body           String
+  attachments    String[]
+  erpData        Json?
+  gmailMessageId String?  @unique
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  draft Draft?
+}
+
+model Draft {
+  id        String      @id @default(auto()) @map("_id") @db.ObjectId
+  type      DraftType
+  status    DraftStatus @default(pending)
+  data      Json
+  emailId   String      @unique @db.ObjectId
+  email     Email       @relation(fields: [emailId], references: [id], onDelete: Cascade)
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+}
+
+enum DraftType {
+  invoice
+  bank_transaction
+}
+
+enum DraftStatus {
+  pending
+  pushed
+  failed
+}
